@@ -1,0 +1,1728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="canonical" href="https://bth-top-up-hub.github.io/nepal/load-wallet/" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Load Wallet | BTH TOP UP HUB</title>
+  <meta property="og:image" content="https://bth-top-up-hub.github.io/nepal/owner.png">
+  <link rel="icon" href="../owner.png" type="image/png">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+
+  <style>
+    :root {
+      --primary: #2563EB;
+      --primary-dark: #1E40AF;
+      --primary-light: #EFF6FF;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --accent-border: #bfdbfe;
+      --success: #10B981;
+      --success-soft: #ecfdf5;
+      --warning: #d97706;
+      --warning-soft: #fffbeb;
+      --danger: #EF4444;
+      --danger-soft: #fef2f2;
+      --danger-border: #fecaca;
+      --text-main: #000000;
+      --text-secondary: #000000;
+      --text-muted: #000000;
+      --bg-body: #f0f4f9;
+      --card-bg: #FFFFFF;
+      --surface-subtle: #f8fafc;
+      --surface-muted: #f1f5f9;
+      --border-color: #E2E8F0;
+      --border-strong: rgba(15, 23, 42, 0.16);
+      --radius-xl: 20px;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-sm: 0 6px 20px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 10px 24px rgba(15, 23, 42, 0.08);
+      --shadow-card-accent: 0 6px 20px rgba(15, 23, 42, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      margin: 0;
+      background-color: var(--bg-body);
+      background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+      background-size: 24px 24px;
+      color: #000000;
+      padding-bottom: 90px;
+      min-height: 100dvh;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Header Layout */
+    .header {
+      display: flex;
+      align-items: center;
+      padding: 12px;
+      background: white;
+      border-bottom: 2px solid #2563EB;
+      justify-content: space-between;
+      gap: 8px;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      box-sizing: border-box;
+      width: 100%;
+    }
+
+    .brand-link {
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+      text-decoration: none;
+    }
+
+    .store-logo {
+      height: 48px;
+      width: auto;
+      object-fit: contain;
+      display: block;
+      background-color: #ffffff;
+      padding: 2px;
+      border-radius: 6px;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+      margin-left: auto;
+      flex-shrink: 0;
+    }
+
+    .header-wallet {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      background-color: #eff6ff;
+      border: 1px solid #93c5fd;
+      color: #2563EB;
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 12.5px;
+      font-weight: bold;
+      text-decoration: none;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .header-wallet:hover {
+      background-color: #dbeafe;
+    }
+
+    .header-wallet svg {
+      width: 16px;
+      height: 16px;
+      fill: #2563EB;
+      flex-shrink: 0;
+    }
+
+    .header-wallet > span {
+      white-space: nowrap;
+    }
+
+    #header-user-img {
+      display: none;
+      width: 38.5px;
+      height: 38.5px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid var(--primary);
+      object-fit: cover;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+      flex-shrink: 0;
+    }
+
+    #profile-dropdown {
+      display: none;
+      position: absolute;
+      top: 50px;
+      right: 0;
+      background: white;
+      border: 1px solid #ccc;
+      padding: 15px;
+      width: 200px;
+      box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+      border-radius: 8px;
+      text-align: center;
+      z-index: 2000;
+    }
+
+    .user-name {
+      font-weight: bold;
+      font-size: 14px;
+      margin-bottom: 5px;
+      color: #000000;
+    }
+
+    .user-email {
+      font-size: 12px;
+      color: #000000;
+      margin-bottom: 10px;
+      word-break: break-all;
+    }
+
+    .change-name {
+      font-size: 11px;
+      color: var(--danger);
+      text-decoration: none;
+      display: block;
+      margin-bottom: 15px;
+    }
+
+    .logout-btn {
+      background: var(--danger);
+      color: white;
+      border: none;
+      padding: 8px 20px;
+      cursor: pointer;
+      border-radius: 4px;
+      width: 100%;
+      font-weight: bold;
+      font-size: 13px;
+    }
+
+    /* Main Container */
+    .wallet-container {
+      width: 92%;
+      max-width: 480px;
+      margin: 24px auto 16px auto;
+    }
+
+    .page-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      gap: 10px;
+    }
+
+    .page-main-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      color: #000000;
+    }
+
+    /* Balance Card */
+    .balance-card {
+      background: var(--card-bg);
+      border-radius: 20px;
+      padding: 20px 24px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-sm);
+      color: #000000;
+      border: 1px solid var(--border-color);
+    }
+
+    .balance-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .balance-left {
+      min-width: 0;
+    }
+
+    .balance-label {
+      font-size: 16px;
+      color: #000000;
+      font-weight: 800;
+      margin-bottom: 5px;
+    }
+
+    .balance-amount {
+      font-size: 27px;
+      font-weight: 800;
+      line-height: 1.2;
+      color: #000000;
+    }
+
+    .wallet-chip {
+      background: var(--primary-light);
+      border: 1px solid var(--accent-border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #000000;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .balance-footer {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-color);
+      font-size: 14.5px;
+      color: #000000;
+      font-weight: 700;
+    }
+
+    .balance-footer i {
+      color: var(--success);
+      margin-right: 4px;
+    }
+
+    /* Section Card Wrapper */
+    .step-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 28px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #000000;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .section-title-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      color: #000000;
+    }
+
+    .step-badge {
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 1px solid var(--accent-border);
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .step-meta {
+      font-size: 14px;
+      color: #000000;
+      font-weight: 800;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    /* Payment Methods Grid */
+    .methods-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .method-card {
+      border: 1.5px solid var(--border-color);
+      border-radius: 14px;
+      padding: 10px 11px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      background: var(--surface-subtle);
+      position: relative;
+      min-height: 52px;
+    }
+
+    .method-card:hover {
+      border-color: var(--border-strong);
+      background: #ffffff;
+    }
+
+    .method-card.active {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .method-check {
+      margin-left: auto;
+      font-size: 13px;
+      color: transparent;
+      transition: color 0.18s ease;
+      flex-shrink: 0;
+    }
+
+    .method-card.active .method-check {
+      color: var(--primary);
+    }
+
+    .method-logo-box {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      flex-shrink: 0;
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      overflow: hidden;
+    }
+
+    .method-logo-box.esewa-logo-box {
+      border-color: rgba(96, 187, 70, 0.35);
+      background: #f4fbf2;
+    }
+
+    .method-logo-box.khalti-logo-box {
+      border-color: rgba(92, 45, 145, 0.3);
+      background: #f7f3fc;
+    }
+
+    .method-logo-svg {
+      width: 22px;
+      height: 22px;
+      display: block;
+    }
+
+    .method-meta {
+      min-width: 0;
+      line-height: 1.2;
+    }
+
+    .method-name {
+      font-size: 14px;
+      font-weight: 800;
+      color: #000000;
+    }
+
+    .method-sub {
+      font-size: 11.5px;
+      color: #000000;
+      font-weight: 700;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Amount Input */
+    .amount-input-box {
+      position: relative;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+
+    .amount-input-box.shake .amount-input,
+    .txn-input-box.shake .txn-input {
+      border-color: var(--danger) !important;
+      background: var(--danger-soft);
+      animation: shake 0.4s ease-in-out;
+    }
+
+    .currency-prefix {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-weight: 800;
+      font-size: 14px;
+      color: #000000;
+      background: #e2e8f0;
+      padding: 5px 9px;
+      border-radius: 7px;
+      pointer-events: none;
+    }
+
+    .amount-input {
+      width: 100%;
+      padding: 12px 14px 12px 70px;
+      font-size: 22px;
+      font-weight: 800;
+      border: 1.5px solid var(--border-color);
+      border-radius: 14px;
+      outline: none;
+      color: #000000;
+      transition: all 0.2s ease;
+      background: var(--surface-subtle);
+    }
+
+    .amount-input::placeholder {
+      color: #000000;
+      opacity: 1;
+    }
+
+    .amount-input:focus {
+      border-color: var(--primary);
+      background: #ffffff;
+    }
+
+    /* Continue Button */
+    .continue-btn {
+      width: 100%;
+      height: 46px;
+      margin-top: 14px;
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      font-size: 15.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.2s ease;
+    }
+
+    .continue-btn:hover {
+      background: var(--primary-dark);
+    }
+
+    .continue-note {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-color);
+      font-size: 14px;
+      font-weight: 700;
+      color: #000000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-align: center;
+      line-height: 1.45;
+    }
+
+    .continue-note i {
+      color: var(--primary);
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .continue-note strong {
+      color: #000000;
+      font-weight: 800;
+    }
+
+    /* Separate Step-2 Payment Screen */
+    #qrPaymentScreen {
+      display: none;
+    }
+
+    #qrPaymentScreen.show {
+      display: block;
+    }
+
+    .checkout-summary-bar {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .summary-meta-label {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #000000;
+    }
+
+    .summary-meta-val {
+      margin-top: 2px;
+      font-size: 15px;
+      font-weight: 800;
+      color: #000000;
+    }
+
+    .back-edit-btn {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-color);
+      color: #000000;
+      padding: 7px 11px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+
+    .back-edit-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    /* QR & Payment Details Box */
+    .qr-box {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 18px 14px;
+      text-align: center;
+    }
+
+    .qr-placeholder {
+      width: 190px;
+      height: 190px;
+      margin: 0 auto 12px;
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+    }
+
+    .qr-placeholder img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 8px;
+    }
+
+    .qr-empty-note {
+      font-size: 13px;
+      font-weight: 700;
+      color: #000000;
+      text-align: center;
+      line-height: 1.45;
+    }
+
+    .account-info {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #000000;
+      margin-bottom: 10px;
+      min-height: 18px;
+    }
+
+    .qr-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .copy-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      color: #000000;
+      transition: all 0.2s ease;
+    }
+
+    .copy-pill:hover {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* Transaction ID Input */
+    .form-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .txn-input-box {
+      position: relative;
+      margin-top: 6px;
+    }
+
+    .txn-input-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--primary);
+      font-size: 15px;
+      pointer-events: none;
+    }
+
+    .txn-input {
+      width: 100%;
+      padding: 13px 14px 13px 42px;
+      font-size: 15px;
+      font-weight: 700;
+      border: 1.5px solid var(--border-color);
+      border-radius: 14px;
+      outline: none;
+      color: #000000;
+      background: var(--surface-subtle);
+      transition: all 0.2s ease;
+    }
+
+    .txn-input::placeholder {
+      color: #64748b;
+      font-weight: 600;
+    }
+
+    .txn-input:focus {
+      border-color: var(--primary);
+      background: #ffffff;
+    }
+
+    .txn-helper-text {
+      margin-top: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #000000;
+      line-height: 1.4;
+    }
+
+    /* Submit Button */
+    .submit-btn {
+      width: 100%;
+      height: 44px;
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      font-size: 14.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.2s ease;
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .submit-btn:hover {
+      background: var(--primary-dark);
+    }
+
+    .submit-btn:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    /* Success Screen */
+    .success-screen {
+      display: none;
+      text-align: center;
+      padding: 28px 22px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .success-screen.show {
+      display: block;
+    }
+
+    .success-icon {
+      width: 64px;
+      height: 64px;
+      background: var(--success-soft);
+      color: var(--success);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 14px;
+    }
+
+    .success-title {
+      font-size: 19px;
+      font-weight: 800;
+      margin-bottom: 6px;
+      color: #000000;
+    }
+
+    .success-desc {
+      font-size: 14px;
+      color: #000000;
+      font-weight: 600;
+      margin-bottom: 18px;
+      line-height: 1.5;
+    }
+
+    .success-details-card {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 12px 14px;
+      text-align: left;
+      margin-bottom: 18px;
+    }
+
+    .success-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      padding: 7px 0;
+      border-bottom: 1px dashed var(--border-color);
+      gap: 10px;
+    }
+
+    .success-row:last-child {
+      border-bottom: none;
+    }
+
+    .success-row span:first-child {
+      color: #000000;
+      font-weight: 800;
+    }
+
+    .success-row span:last-child {
+      font-weight: 800;
+      color: #000000;
+      word-break: break-all;
+      text-align: right;
+    }
+
+    .new-deposit-btn {
+      width: 100%;
+      height: 42px;
+      background: #0F172A;
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Support Center Section */
+    .social-section {
+      margin-top: 24px;
+      text-align: center;
+    }
+
+    .support-heading {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      color: #000000;
+      margin-bottom: 14px;
+    }
+
+    .support-card-box {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .social-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .social-btn {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 10px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      background: #ffffff;
+      color: #000000;
+      text-decoration: none;
+      font-size: 14.5px;
+      font-weight: 800;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+      transition: all 0.2s ease-in-out;
+      gap: 10px;
+    }
+
+    .social-btn:hover {
+      transform: translateY(-2px);
+      border-color: #cbd5e1;
+      background: #f8fafc;
+    }
+
+    .social-icon-circle {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    .social-btn.yt .social-icon-circle { background: #fef2f2; color: #ef4444; }
+    .social-btn.tt .social-icon-circle { background: #f1f5f9; color: #0f172a; }
+    .social-btn.fb .social-icon-circle { background: #eff6ff; color: #1877f2; }
+    .social-btn.wa .social-icon-circle { background: #f0fdf4; color: #16a34a; }
+    .social-btn.ms .social-icon-circle { background: #eef2ff; color: #006aff; }
+    .social-btn.em .social-icon-circle { background: #fff7ed; color: #ea580c; }
+
+    .footer-copyright {
+      text-align: center;
+      font-size: 13.5px;
+      color: #000000;
+      margin-top: 24px;
+      font-weight: 700;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: calc(80px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      transition: all 0.3s ease;
+      z-index: 2500;
+      max-width: calc(100vw - 32px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    /* Bottom Navigation Bar */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background-color: #ffffff;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      height: 62px;
+      border-top: 1px solid #eaeaea;
+      padding: 0 5px;
+      z-index: 1000;
+      box-sizing: border-box;
+    }
+
+    .bottom-nav .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      color: #888;
+      font-size: 11px;
+      font-weight: 500;
+      flex: 1;
+      height: 100%;
+      transition: all 0.2s ease-in-out;
+      background: transparent;
+      border: none;
+    }
+
+    .bottom-nav .nav-item svg {
+      width: 18px;
+      height: 18px;
+      margin-bottom: 3px;
+      stroke: currentColor;
+      fill: none;
+    }
+
+    .bottom-nav .nav-item.active {
+      color: #333333;
+    }
+
+    /* DESKTOP RESPONSIVE STYLES */
+    @media (min-width: 768px) {
+      .wallet-container {
+        max-width: 960px !important;
+      }
+
+      .social-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      body {
+        padding-bottom: 80px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header -->
+  <header class="header">
+    <a href="https://bth-top-up-hub.github.io/nepal" class="brand-link">
+      <img src="https://bth-top-up-hub.github.io/nepal/image/BTH.png" alt="BTH TOP UP HUB" class="store-logo">
+    </a>
+    <div class="header-right">
+      <a href="#" id="header-wallet-btn" class="header-wallet tabular-nums">
+        <svg viewBox="0 0 24 24"><path d="M21 18v1c0 1.1-.9 2-2 2H5c-1.11 0-2-.9-2-2V5c0-1.1.89-2 2-2h14c1.1 0 2 .9 2 2v1h-9c-1.11 0-2 .9-2 2v8c0 1.1.89 2 2 2h9zm-9-2h10V8H12v8zm4-2.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>
+        <span>Rs. <span id="header-user-balance">0</span></span>
+      </a>
+
+      <img id="header-user-img" src="" alt="User Profile" onclick="toggleProfile(event)">
+      <div id="profile-dropdown">
+        <div id="display-name" class="user-name">User</div>
+        <div id="display-email" class="user-email">email@example.com</div>
+        <a href="https://myaccount.google.com/personal-info" target="_blank" rel="noopener noreferrer" class="change-name">Change Name</a>
+        <button type="button" class="logout-btn" onclick="logoutUser()">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wallet-container">
+    <div class="page-header-row" id="pageHeaderRow">
+      <h1 class="page-main-title" id="pageHeadingTitle">Load Wallet</h1>
+    </div>
+
+    <!-- SCREEN 1: Balance & Enter Amount -->
+    <div id="amountStepScreen">
+      <section class="balance-card" aria-label="Wallet Balance">
+        <div class="balance-top">
+          <div class="balance-left">
+            <div class="balance-label">Available Balance</div>
+            <div class="balance-amount tabular-nums" id="userBalance">NPR 0</div>
+          </div>
+          <span class="wallet-chip"><i class="fa-solid fa-wallet" style="color: var(--primary);"></i> BTH Wallet</span>
+        </div>
+        <div class="balance-footer">
+          <span><i class="fa-solid fa-circle-check"></i> Secure Deposit Portal</span>
+        </div>
+      </section>
+
+      <section class="step-card">
+        <div class="section-title">
+          <span class="section-title-left"><span class="step-badge">1</span> Enter Amount</span>
+          <span class="step-meta tabular-nums">Min: NPR 10</span>
+        </div>
+        <div class="amount-input-box" id="amountBox">
+          <span class="currency-prefix">NPR</span>
+          <input type="number" id="amountInput" class="amount-input tabular-nums" placeholder="0" min="10" step="1" inputmode="numeric" />
+        </div>
+
+        <button type="button" class="continue-btn" id="continueBtn" onclick="openQrPaymentPage()">
+          Continue <i class="fa-solid fa-arrow-right"></i>
+        </button>
+        <div class="continue-note tabular-nums">
+          <i class="fa-solid fa-circle-info"></i>
+          <span>Minimum load amount: <strong>NPR 10</strong> &bull; Credited after approval</span>
+        </div>
+      </section>
+    </div>
+
+    <!-- SCREEN 2: Select Payment Method, Scan QR & Submit Transaction ID -->
+    <div id="qrPaymentScreen">
+      <div class="checkout-summary-bar">
+        <div>
+          <div class="summary-meta-label">Selected Payment</div>
+          <div class="summary-meta-val tabular-nums" id="summaryMethodAndAmount">eSewa • NPR 0</div>
+        </div>
+        <button type="button" class="back-edit-btn" onclick="backToAmountPage()">
+          <i class="fa-solid fa-arrow-left"></i> Change
+        </button>
+      </div>
+
+      <section class="step-card">
+        <div class="section-title">
+          <span class="section-title-left"><span class="step-badge">1</span> Select Method &amp; Scan QR</span>
+          <span class="step-meta">QR &amp; Wallet</span>
+        </div>
+
+        <div class="methods-grid">
+          <div class="method-card active" onclick="selectMethod('esewa', this)">
+            <div class="method-logo-box esewa-logo-box">
+              <svg class="method-logo-svg" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="eSewa Logo">
+                <rect width="36" height="36" rx="9" fill="#60BB46"/>
+                <path d="M22.2 12.6C20.9 11.4 19.1 10.8 17.1 10.8C12.8 10.8 9.6 13.8 9.6 18C9.6 22.3 12.9 25.2 17.4 25.2C20.2 25.2 22.4 24.1 23.8 22.3L21.3 20.6C20.3 21.8 19 22.4 17.4 22.4C15.1 22.4 13.3 21.1 13.1 19H24.6C24.7 18.6 24.7 18.2 24.7 17.8C24.7 15.6 23.8 13.9 22.2 12.6ZM13.2 16.6C13.6 14.7 15.1 13.5 17.2 13.5C19.3 13.5 20.8 14.7 21.1 16.6H13.2Z" fill="#FFFFFF"/>
+                <circle cx="26.5" cy="11.5" r="2.3" fill="#FFFFFF"/>
+              </svg>
+            </div>
+            <div class="method-meta">
+              <div class="method-name">eSewa</div>
+              <div class="method-sub">Wallet QR</div>
+            </div>
+            <i class="fa-solid fa-circle-check method-check"></i>
+          </div>
+
+          <div class="method-card" onclick="selectMethod('khalti', this)">
+            <div class="method-logo-box khalti-logo-box">
+              <svg class="method-logo-svg" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Khalti Logo">
+                <rect width="36" height="36" rx="9" fill="#5C2D91"/>
+                <path d="M11.5 10.5H14.8V16.8L20.8 10.5H24.9L18.7 17L25.2 25.5H21.2L16.3 19L14.8 20.5V25.5H11.5V10.5Z" fill="#FFFFFF"/>
+                <circle cx="24.5" cy="11.5" r="2.2" fill="#E91E63"/>
+              </svg>
+            </div>
+            <div class="method-meta">
+              <div class="method-name">Khalti</div>
+              <div class="method-sub">Wallet QR</div>
+            </div>
+            <i class="fa-solid fa-circle-check method-check"></i>
+          </div>
+        </div>
+
+        <div class="qr-box">
+          <div class="qr-placeholder" id="qrWrapper">
+            <img id="qrImage" src="" alt="Payment QR" style="display: none;" />
+            <div id="qrEmptyNote" class="qr-empty-note">
+              <i class="fa-solid fa-qrcode" style="font-size: 26px; color: #000000; display: block; margin-bottom: 6px;"></i>
+              QR code will appear here once set in Admin Panel.
+            </div>
+          </div>
+          <div class="account-info" id="accountTitle"></div>
+
+          <div class="qr-actions">
+            <button type="button" class="copy-pill tabular-nums" onclick="copyAccount()">
+              <span id="accountNumber"></span>
+              <i class="fa-regular fa-copy"></i>
+            </button>
+            <button type="button" class="copy-pill" onclick="downloadQR()">
+              <i class="fa-solid fa-download"></i> Save QR
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="step-card">
+        <form id="depositForm" onsubmit="handleDepositSubmit(event)">
+          <div class="form-label-row">
+            <span class="section-title" style="margin-bottom:0;">
+              <span class="section-title-left"><span class="step-badge">2</span> Transaction ID</span>
+            </span>
+          </div>
+
+          <div class="txn-input-box" id="txnBox">
+            <i class="fa-solid fa-receipt txn-input-icon"></i>
+            <input
+              type="text"
+              id="transactionIdInput"
+              class="txn-input"
+              placeholder="Enter eSewa / Khalti Transaction ID"
+              maxlength="80"
+              autocomplete="off"
+              required
+            />
+          </div>
+          <div class="txn-helper-text">
+            Payment garepachhi statement ma dekhiyeko Transaction ID / Reference Code yahan rakhnuhos.
+          </div>
+
+          <button type="submit" class="submit-btn" id="submitBtn">
+            <i class="fa-solid fa-paper-plane"></i> Submit Deposit Request
+          </button>
+        </form>
+      </section>
+    </div>
+
+    <!-- Success Screen -->
+    <section id="successScreen" class="success-screen">
+      <div class="success-icon">
+        <i class="fa-solid fa-check" style="font-size: 28px;"></i>
+      </div>
+      <div class="success-title">Request Submitted!</div>
+      <div class="success-desc">Your deposit request and transaction ID have been sent for verification. Your balance will be added after approval.</div>
+
+      <div class="success-details-card">
+        <div class="success-row">
+          <span>Serial NO</span>
+          <span id="resSerial" class="tabular-nums">#1</span>
+        </div>
+        <div class="success-row">
+          <span>Payment Method</span>
+          <span id="resMethod">eSewa</span>
+        </div>
+        <div class="success-row">
+          <span>Transaction ID</span>
+          <span id="resTxnId" class="tabular-nums">-</span>
+        </div>
+        <div class="success-row">
+          <span>Deposit Amount</span>
+          <span id="resAmount" class="tabular-nums">NPR 500</span>
+        </div>
+      </div>
+
+      <button type="button" class="new-deposit-btn" onclick="resetToForm()">Make Another Deposit</button>
+    </section>
+
+    <!-- Support & Social -->
+    <section class="social-section">
+      <div class="support-heading">Contact Us &amp; Stay Connected</div>
+      <div class="support-card-box">
+        <div class="social-grid">
+          <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" class="social-btn yt">
+            <span class="social-icon-circle"><i class="fa-brands fa-youtube"></i></span>
+            <span>YouTube</span>
+          </a>
+          <a href="https://tiktok.com" target="_blank" rel="noopener noreferrer" class="social-btn tt">
+            <span class="social-icon-circle"><i class="fa-brands fa-tiktok"></i></span>
+            <span>TikTok</span>
+          </a>
+          <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" class="social-btn fb">
+            <span class="social-icon-circle"><i class="fa-brands fa-facebook-f"></i></span>
+            <span>Facebook</span>
+          </a>
+          <a href="https://wa.me/9768354132" target="_blank" rel="noopener noreferrer" class="social-btn wa">
+            <span class="social-icon-circle"><i class="fa-brands fa-whatsapp"></i></span>
+            <span>WhatsApp</span>
+          </a>
+          <a href="https://messenger.com" target="_blank" rel="noopener noreferrer" class="social-btn ms">
+            <span class="social-icon-circle"><i class="fa-brands fa-facebook-messenger"></i></span>
+            <span>Messenger</span>
+          </a>
+          <a href="mailto:bthtopuphub@gmail.com" class="social-btn em">
+            <span class="social-icon-circle"><i class="fa-solid fa-envelope"></i></span>
+            <span>Email</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer-copyright">
+      &copy; 2026 BTH TOP UP HUB. All rights reserved.
+    </footer>
+  </main>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite">Copied!</div>
+
+  <!-- Bottom Nav -->
+  <div class="bottom-nav">
+    <a href="https://bth-top-up-hub.github.io/nepal" class="nav-item">
+      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+      <span>Home</span>
+    </a>
+    <a href="https://bth-top-up-hub.github.io/nepal/deposit-history" class="nav-item">
+      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1-2-1Z"></path><path d="M8 7h8"></path><path d="M8 11h8"></path><path d="M8 15h5"></path></svg>
+      <span>Deposit History</span>
+    </a>
+    <a href="https://bth-top-up-hub.github.io/nepal/load-wallet" class="nav-item active">
+      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4"></path>
+        <path d="M4 6v12a2 2 0 0 0 2 2h14v-4"></path>
+        <path d="M18 12a2 2 0 0 0-2 2c0 1.1.9 2 2 2h4v-4h-4z"></path>
+      </svg>
+      <span>Wallet</span>
+    </a>
+    <a href="https://bth-top-up-hub.github.io/nepal/order" class="nav-item">
+      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+      <span>Order</span>
+    </a>
+    <a href="https://bth-top-up-hub.github.io/nepal/account" class="nav-item">
+      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+      <span>Account</span>
+    </a>
+  </div>
+
+  <!-- Instant LocalStorage Hydration -->
+  <script>
+    const PROFILE_CACHE_KEY = 'rg_cached_profile_v1';
+    const LOGGED_OUT_KEY = 'rg_logged_out';
+
+    function applyWalletBalance(rawBal) {
+      const balNum = Math.round(Number(rawBal || 0));
+      const formatted = balNum.toLocaleString();
+      const mainBal = document.getElementById('userBalance');
+      const hdrBal = document.getElementById('header-user-balance');
+      if (mainBal) mainBal.innerText = 'NPR ' + formatted;
+      if (hdrBal) hdrBal.innerText = formatted;
+    }
+
+    (function hydrateFromLocalStorage() {
+      if (localStorage.getItem(LOGGED_OUT_KEY) === '1') return;
+      try {
+        const cachedProfile = JSON.parse(localStorage.getItem(PROFILE_CACHE_KEY) || 'null');
+        if (cachedProfile && cachedProfile.uid) {
+          const name = cachedProfile.name || "User";
+          const email = cachedProfile.email || "No email linked";
+          const photo = cachedProfile.photo || `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=2563EB&color=fff`;
+
+          document.body.style.display = 'flex';
+          document.getElementById("header-wallet-btn").style.display = "flex";
+          document.getElementById("header-user-img").style.display = "block";
+          document.getElementById("header-user-img").src = photo;
+          document.getElementById("display-name").innerText = name;
+          document.getElementById("display-email").innerText = email;
+
+          if (cachedProfile.balance !== undefined) {
+            applyWalletBalance(cachedProfile.balance);
+          }
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <script>
+    const firebaseConfig = {
+  apiKey: "AIzaSyDHRIhT5sWlmbnr54NfG-40UPos474YUBQ",
+  authDomain: "bth-top-up-hub.firebaseapp.com",
+  databaseURL: "https://bth-top-up-hub-default-rtdb.firebaseio.com",
+  projectId: "bth-top-up-hub",
+  storageBucket: "bth-top-up-hub.firebasestorage.app",
+  messagingSenderId: "673187356322",
+  appId: "1:673187356322:web:19f99f8c9f23a8879b81fb",
+  measurementId: "G-5Q56DERC4T"
+};
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+    const auth = firebase.auth();
+
+    const TELEGRAM_BACKEND_URL = "https://telegram-payment-fld5.onrender.com/api/payment-proof";
+
+    let selectedMethod = 'esewa';
+    let currentUser = null;
+    let isOnQrPage = false;
+
+    let paymentDetails = {
+      esewa: {
+        title: '',
+        number: '',
+        qr: ''
+      },
+      khalti: {
+        title: '',
+        number: '',
+        qr: ''
+      }
+    };
+
+    function syncPageHeading(titleText) {
+      const headingEl = document.getElementById('pageHeadingTitle');
+      const headerRow = document.getElementById('pageHeaderRow');
+      const amountScreen = document.getElementById('amountStepScreen');
+      const qrScreen = document.getElementById('qrPaymentScreen');
+
+      headingEl.innerText = titleText;
+
+      if (titleText === 'Load Wallet' && amountScreen) {
+        amountScreen.insertBefore(headerRow, amountScreen.firstChild);
+      } else if (titleText === 'Scan & Pay' && qrScreen) {
+        qrScreen.insertBefore(headerRow, qrScreen.firstChild);
+      }
+    }
+
+    function updateSummaryBar() {
+      const amt = parseFloat(document.getElementById('amountInput').value);
+      const methodLabel = selectedMethod === 'esewa' ? 'eSewa' : 'Khalti';
+      const amtLabel = (!isNaN(amt) && amt > 0) ? `NPR ${Math.round(amt).toLocaleString()}` : 'NPR 0';
+      document.getElementById('summaryMethodAndAmount').innerText = `${methodLabel} • ${amtLabel}`;
+    }
+
+    function openQrPaymentPage() {
+      const amountInput = document.getElementById('amountInput');
+      const amountBox = document.getElementById('amountBox');
+      const amount = parseFloat(amountInput.value);
+
+      if (!amount || isNaN(amount) || amount < 10) {
+        showToast('Minimum deposit amount is NPR 10');
+        amountBox.classList.add('shake');
+        setTimeout(() => amountBox.classList.remove('shake'), 400);
+        amountInput.focus();
+        return;
+      }
+
+      isOnQrPage = true;
+      updateSummaryBar();
+      refreshActivePaymentView();
+
+      document.getElementById('amountStepScreen').style.display = 'none';
+      document.getElementById('qrPaymentScreen').classList.add('show');
+      syncPageHeading('Scan & Pay');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function backToAmountPage() {
+      isOnQrPage = false;
+      document.getElementById('qrPaymentScreen').classList.remove('show');
+      document.getElementById('amountStepScreen').style.display = 'block';
+      syncPageHeading('Load Wallet');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    db.ref('paymentSettings').on('value', (snapshot) => {
+      const data = snapshot.val();
+      if (data) {
+        if (data.esewa) {
+          paymentDetails.esewa = {
+            ...paymentDetails.esewa,
+            ...data.esewa
+          };
+        }
+        if (data.khalti) {
+          paymentDetails.khalti = {
+            ...paymentDetails.khalti,
+            ...data.khalti
+          };
+        }
+      }
+      refreshActivePaymentView();
+    });
+
+    function refreshActivePaymentView() {
+      const info = paymentDetails[selectedMethod] || {};
+      const qrImg = document.getElementById('qrImage');
+      const qrEmpty = document.getElementById('qrEmptyNote');
+
+      document.getElementById('accountTitle').innerText = info.title || '';
+      document.getElementById('accountNumber').innerText = info.number || '';
+
+      if (!isOnQrPage) return;
+
+      if (info.qr && info.qr.trim() !== '') {
+        qrImg.src = info.qr.trim();
+        qrImg.style.display = 'block';
+        qrEmpty.style.display = 'none';
+      } else {
+        qrImg.removeAttribute('src');
+        qrImg.style.display = 'none';
+        qrEmpty.style.display = 'block';
+      }
+    }
+
+    function selectMethod(method, element) {
+      if (selectedMethod === method) return;
+      selectedMethod = method;
+      document.querySelectorAll('.method-card').forEach(card => card.classList.remove('active'));
+      element.classList.add('active');
+      updateSummaryBar();
+      refreshActivePaymentView();
+    }
+
+    function copyAccount() {
+      const num = document.getElementById('accountNumber').innerText.trim();
+      if (!num) {
+        showToast('No account number set');
+        return;
+      }
+      navigator.clipboard.writeText(num).then(() => {
+        showToast('Copied: ' + num);
+      }).catch(() => {
+        showToast('Copied: ' + num);
+      });
+    }
+
+    function downloadQR() {
+      const imgUrl = (paymentDetails[selectedMethod]?.qr || '').trim();
+      if (!imgUrl) {
+        showToast('QR image not set in Admin Panel');
+        return;
+      }
+      const fileName = selectedMethod + '_qr.png';
+      fetch(imgUrl)
+        .then(res => res.blob())
+        .then(blob => {
+          const url = window.URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = fileName;
+          a.click();
+          window.URL.revokeObjectURL(url);
+          showToast('QR Code Saved!');
+        })
+        .catch(() => {
+          window.open(imgUrl, '_blank', 'noopener,noreferrer');
+        });
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.innerText = message;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2800);
+    }
+
+    function toggleProfile(e) {
+      if (e) e.stopPropagation();
+      const dropdown = document.getElementById('profile-dropdown');
+      dropdown.style.display = dropdown.style.display === 'block' ? 'none' : 'block';
+    }
+
+    document.addEventListener('click', (e) => {
+      const dropdown = document.getElementById('profile-dropdown');
+      const profileImg = document.getElementById('header-user-img');
+      if (dropdown && profileImg && !dropdown.contains(e.target) && e.target !== profileImg) {
+        dropdown.style.display = 'none';
+      }
+    });
+
+    function logoutUser() {
+      if (confirm("Are you sure you want to log out?")) {
+        localStorage.removeItem(PROFILE_CACHE_KEY);
+        localStorage.setItem(LOGGED_OUT_KEY, '1');
+        auth.signOut().then(() => {
+          window.location.href = 'https://bth-top-up-hub.github.io/nepal/login/';
+        });
+      }
+    }
+
+    auth.onAuthStateChanged((user) => {
+      if (!user) {
+        const hasCachedSession = Boolean(localStorage.getItem(PROFILE_CACHE_KEY)) && localStorage.getItem(LOGGED_OUT_KEY) !== '1';
+        if (!hasCachedSession) {
+          document.getElementById("header-wallet-btn").style.display = "none";
+          document.getElementById("header-user-img").style.display = "none";
+          window.location.href = 'https://bth-top-up-hub.github.io/nepal/login/';
+        }
+        return;
+      }
+
+      localStorage.removeItem(LOGGED_OUT_KEY);
+      document.body.style.display = 'flex';
+      currentUser = user;
+
+      const name = user.displayName || 'User';
+      const email = user.email || 'No email linked';
+      const photoUrl = user.photoURL || `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=2563EB&color=fff`;
+
+      const profilePic = document.getElementById('header-user-img');
+      profilePic.style.display = 'block';
+      profilePic.src = photoUrl;
+      document.getElementById('display-name').innerText = name;
+      document.getElementById('display-email').innerText = email;
+      document.getElementById('header-wallet-btn').style.display = 'flex';
+
+      let existingCache = {};
+      try {
+        existingCache = JSON.parse(localStorage.getItem(PROFILE_CACHE_KEY) || '{}');
+      } catch (e) {}
+
+      localStorage.setItem(PROFILE_CACHE_KEY, JSON.stringify({
+        uid: user.uid,
+        name: name,
+        email: email,
+        photo: photoUrl,
+        balance: existingCache.uid === user.uid ? (existingCache.balance || 0) : 0
+      }));
+
+      db.ref(`users/${user.uid}/balance`).on('value', (snapshot) => {
+        const bal = Math.round(Number(snapshot.val() || 0));
+        applyWalletBalance(bal);
+
+        try {
+          const latestCache = JSON.parse(localStorage.getItem(PROFILE_CACHE_KEY) || '{}');
+          localStorage.setItem(PROFILE_CACHE_KEY, JSON.stringify({
+            ...latestCache,
+            uid: user.uid,
+            name: name,
+            email: email,
+            photo: photoUrl,
+            balance: bal
+          }));
+        } catch (e) {}
+      });
+    });
+
+    async function sendProofToTelegram({ transactionId, orderId, uid, amount, method, note }) {
+      const response = await fetch(TELEGRAM_BACKEND_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          orderId: String(orderId),
+          game: "Wallet Deposit",
+          uid,
+          amount: Number(amount),
+          method,
+          transactionId,
+          note: note || ""
+        })
+      });
+
+      const data = await response.json();
+      if (!response.ok || !data.ok) {
+        throw new Error(data.error || "Telegram submission failed");
+      }
+      return data;
+    }
+
+    async function handleDepositSubmit(e) {
+      e.preventDefault();
+      if (!currentUser) return;
+
+      const amountInput = document.getElementById('amountInput');
+      const amountBox = document.getElementById('amountBox');
+      const txnInput = document.getElementById('transactionIdInput');
+      const txnBox = document.getElementById('txnBox');
+      const transactionId = txnInput.value.trim();
+      const amount = parseFloat(amountInput.value);
+
+      if (!amount || isNaN(amount) || amount < 10) {
+        backToAmountPage();
+        showToast('Minimum deposit amount is NPR 10');
+        amountBox.classList.add('shake');
+        setTimeout(() => amountBox.classList.remove('shake'), 400);
+        amountInput.focus();
+        return;
+      }
+
+      if (!transactionId) {
+        showToast('Please enter Transaction ID');
+        txnBox.classList.add('shake');
+        setTimeout(() => txnBox.classList.remove('shake'), 400);
+        txnInput.focus();
+        return;
+      }
+
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Submitting Request...';
+
+      try {
+        const counterRef = db.ref('counters/depositSerial');
+        const txResult = await counterRef.transaction((currentVal) => {
+          return (Number(currentVal) || 0) + 1;
+        });
+
+        if (!txResult.committed) {
+          throw new Error('Could not allocate serial number');
+        }
+
+        const nextSerial = Number(txResult.snapshot.val()) || 1;
+        const methodName = selectedMethod === 'esewa' ? 'eSewa' : 'Khalti';
+        const userName = currentUser.displayName || currentUser.email.split('@')[0];
+
+        const depositData = {
+          serialNo: nextSerial,
+          amount: amount,
+          transactionId: transactionId,
+          date: new Date().toLocaleString('en-US', {
+            month: 'short',
+            day: '2-digit',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+          }),
+          email: currentUser.email,
+          method: methodName,
+          name: userName,
+          status: 'processing',
+          message: '',
+          timestamp: Date.now(),
+          uid: currentUser.uid
+        };
+
+        await db.ref('deposits').push(depositData);
+
+        await sendProofToTelegram({
+          transactionId,
+          orderId: `DEP-${nextSerial}`,
+          uid: currentUser.uid,
+          amount,
+          method: methodName,
+          note: `${userName} (${currentUser.email})`
+        });
+
+        document.getElementById('resSerial').innerText = '#' + nextSerial;
+        document.getElementById('resMethod').innerText = methodName;
+        document.getElementById('resTxnId').innerText = transactionId;
+        document.getElementById('resAmount').innerText = 'NPR ' + Math.round(amount).toLocaleString();
+
+        document.getElementById('qrPaymentScreen').classList.remove('show');
+        document.getElementById('amountStepScreen').style.display = 'none';
+        syncPageHeading('Deposit Status');
+        document.getElementById('successScreen').classList.add('show');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (error) {
+        console.error(error);
+        showToast(error.message || 'Error submitting request. Try again.');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Submit Deposit Request';
+      }
+    }
+
+    function resetToForm() {
+      isOnQrPage = false;
+      document.getElementById('depositForm').reset();
+      document.getElementById('amountInput').value = '';
+      document.getElementById('transactionIdInput').value = '';
+      updateSummaryBar();
+      document.getElementById('successScreen').classList.remove('show');
+      document.getElementById('qrPaymentScreen').classList.remove('show');
+      document.getElementById('amountStepScreen').style.display = 'block';
+      syncPageHeading('Load Wallet');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  </script>
+</body>
+</html>
