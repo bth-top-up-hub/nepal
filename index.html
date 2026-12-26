@@ -10,11 +10,11 @@
     <meta property="og:title" content="BTH TOP UP HUB - Trusted Gaming Top Up Nepal">
     <meta property="og:description" content="BTH TOP UP HUB provides fast and secure gaming top-up services in Nepal.">
     <meta property="og:image" content="https://bth-top-up-hub.github.io/nepal/image/free_fire_tag.png">
-    <meta property="og:image:secure_url" content="https://bth-top-up-hub.github.io/nepal/image/image/free_fire_tag.png">
+    <meta property="og:image:secure_url" content="https://bth-top-up-hub.github.io/nepal/image/free_fire_tag.png">
     <meta property="og:image:type" content="image/png">
     <meta property="og:image:width" content="500">
     <meta property="og:image:height" content="500">
-    <meta property="og:url" content="https://bth-top-up-hub.github.io/nepal/">
+    <meta property="og:url" content="https://bth-top-up-hub.github.io/nepal">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="BTH TOP UP HUB">
 
@@ -22,7 +22,7 @@
     <link rel="icon" href="https://bth-top-up-hub.github.io/nepal/favicon.ico" type="image/png">
     <link rel="apple-touch-icon" href="https://bth-top-up-hub.github.io/nepal/favicon.ico">
     
-    <link rel="manifest" href="/manifest.json">
+    <link rel="manifest" href="https://bth-top-up-hub.github.io/nepal/manifest.json">
     <meta name="theme-color" content="#2563EB">
     <meta name="description" content="BTH TOP UP HUB provides fast and secure gaming top-up services in Nepal.">
 
@@ -1223,9 +1223,6 @@
     <div class="swiper-pagination"></div>
 </div>
 
-
-
-
 <!-- Title Section -->
 <div class="gs-header-container">
     <div class="gs-title-wrapper">
@@ -1253,7 +1250,7 @@
        
         <div class="service-item">
             <a href="https://bth-top-up-hub.github.io/nepal/product/level-up-pass-top-up-nepal" class="service-card" style="border: 2px solid #2563EB;">
-                   <div class="badge-tag"><i class="fa-solid fa-bolt" style="font-size: 7px;"></i>INSTANT</div>
+                <div class="badge-tag"><i class="fa-solid fa-bolt" style="font-size: 7px;"></i>INSTANT</div>
                 <img src="https://roshantamang2.com.np/product/level-up-pass-top-up-nepal/levelup.png" alt="Level Up Pass">
             </a>
             <div class="service-label">LEVEL UP PASS</div>
@@ -1311,10 +1308,10 @@
     </div>
 </div>
 
-<!-- Title Section -->
+<!-- Store Item Title Section -->
 <div class="gs-header-container">
     <div class="gs-title-wrapper">
-        <h1 class="gs-main-title">STORE ITEM &amp; STORE GIFT</h1>
+        <h2 class="gs-main-title">STORE ITEM &amp; STORE GIFT</h2>
     </div>
     <div class="gs-sub-title">
         <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -1325,7 +1322,7 @@
     </div>
 </div>
 
-<!-- Service Icons Section -->
+<!-- Store Item Icons Section -->
 <div class="services-wrapper">
     <div class="service-container">
         <div class="service-item">
@@ -1335,11 +1332,8 @@
             </a>
             <div class="service-label">STORE ITEMS</div>
         </div>
-     </div>
-   </div>
-
-
-
+    </div>
+</div>
 
 <!-- Voucher Title Section -->
 <div class="gs-header-container">
@@ -1409,7 +1403,6 @@
         </div>
     </div>
 </div>
-
 
 <!-- Live Recent Orders Card Section -->
 <div class="recent-orders-wrapper">
@@ -1556,7 +1549,7 @@
             </div>
         </div>
         <p class="rg-modal-desc" id="rgModalDesc">
-             <b>Error Install app</b>Chrome<b>⋮</b> <b>"Install and create shortcut"</b><b>"Add to Home screen"</b>
+            Automatic install prompt is not ready yet. Open Chrome's <b>⋮</b> menu and tap <b>"Install and create shortcut"</b> or <b>"Add to Home screen"</b>.
         </p>
         <div class="rg-modal-actions">
             <button type="button" id="rgModalCloseBtn" class="rg-modal-btn-close">Close</button>
@@ -1596,7 +1589,7 @@
 <!-- Floating Chat Widget -->
 <div class="chat-widget-container" id="chatWidgetContainer">
     <div class="chat-popup-menu" id="chatPopupMenu">
-        <a href="https://wa.me/9779768354132?text=Hello%20BTH%20TOP UP%20HUB,%20I%20need%20help!" target="_blank" class="chat-option-row whatsapp">
+        <a href="https://wa.me/9779768354132?text=Hello%20BTH%20TOP%20UP%20HUB,%20I%20need%20help!" target="_blank" class="chat-option-row whatsapp">
             <span class="chat-name-label">WhatsApp</span>
             <div class="chat-circle-icon"><i class="fa-brands fa-whatsapp"></i></div>
         </a>
@@ -1624,7 +1617,6 @@
         const modalCloseBtn = document.getElementById("rgModalCloseBtn");
         const modalRetryBtn = document.getElementById("rgModalRetryBtn");
 
-        // पुरानो permanent dismiss flag भए हटाइदिने ताकि रिफ्रेस गर्दा सधैँ आओस्
         localStorage.removeItem("rgInstallBannerDismissed");
 
         const isStandalone =
@@ -1682,12 +1674,11 @@
 
         if ("serviceWorker" in navigator) {
             window.addEventListener("load", () => {
-                navigator.serviceWorker.register("/sw.js").catch(() => {});
+                navigator.serviceWorker.register("sw.js").catch(() => {});
                 showBannerIfEligible();
             });
         }
 
-        // पेज लोड वा रिफ्रेस हुँदा तुरुन्त ब्यानर देखाउने
         showBannerIfEligible();
 
         window.addEventListener("rg:promptready", (e) => {
@@ -1732,7 +1723,6 @@
             });
         }
 
-        // × थिच्दा अहिले मात्र लुक्छ; रिफ्रेस गर्दा फेरि आउँछ
         if (closeBannerBtn) {
             closeBannerBtn.addEventListener("click", () => {
                 hideBanner();
@@ -1757,15 +1747,15 @@
     import { getDatabase, ref, onValue, set, get, push, update, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     const firebaseConfig = {
-  apiKey: "AIzaSyDHRIhT5sWlmbnr54NfG-40UPos474YUBQ",
-  authDomain: "bth-top-up-hub.firebaseapp.com",
-  databaseURL: "https://bth-top-up-hub-default-rtdb.firebaseio.com",
-  projectId: "bth-top-up-hub",
-  storageBucket: "bth-top-up-hub.firebasestorage.app",
-  messagingSenderId: "673187356322",
-  appId: "1:673187356322:web:19f99f8c9f23a8879b81fb",
-  measurementId: "G-5Q56DERC4T"
-};
+        apiKey: "AIzaSyDHRIhT5sWlmbnr54NfG-40UPos474YUBQ",
+        authDomain: "bth-top-up-hub.firebaseapp.com",
+        databaseURL: "https://bth-top-up-hub-default-rtdb.firebaseio.com",
+        projectId: "bth-top-up-hub",
+        storageBucket: "bth-top-up-hub.firebasestorage.app",
+        messagingSenderId: "673187356322",
+        appId: "1:673187356322:web:19f99f8c9f23a8879b81fb",
+        measurementId: "G-5Q56DERC4T"
+    };
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
@@ -2052,6 +2042,10 @@
     if (submitRevBtn) {
         submitRevBtn.addEventListener("click", () => {
             const user = auth.currentUser;
+            if (!user) {
+                alert("Please login first to submit a review.");
+                return;
+            }
             const rating = document.querySelector('input[name="rating"]:checked');
             const text = document.getElementById("review-text");
             let isError = false;
@@ -2087,6 +2081,10 @@
                 reply: ""
             }).then(() => {
                 document.getElementById("review-container").innerHTML = `<div class="success-animation">Thank You For Review✨</div>`;
+            }).catch((err) => {
+                submitRevBtn.innerText = "Submit Review";
+                submitRevBtn.disabled = false;
+                alert("Review submit गर्न सकिएन: " + (err?.message || "Permission denied"));
             });
         });
     }
