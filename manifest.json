@@ -5,16 +5,17 @@
   "scope": "/nepal/",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#ffffff",
+  "theme_color": "#2563EB",
   "icons": [
     {
       "src": "https://bth-top-up-hub.github.io/nepal/favicon.ico",
-      "sizes": "48x48",
-      "type": "image/x-icon"
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
     },
     {
       "src": "https://bth-top-up-hub.github.io/nepal/favicon.ico",
-      "sizes": "192x192",
+      "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
