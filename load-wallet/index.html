@@ -1332,21 +1332,19 @@
 
   <script>
     const firebaseConfig = {
-  apiKey: "AIzaSyDHRIhT5sWlmbnr54NfG-40UPos474YUBQ",
-  authDomain: "bth-top-up-hub.firebaseapp.com",
-  databaseURL: "https://bth-top-up-hub-default-rtdb.firebaseio.com",
-  projectId: "bth-top-up-hub",
-  storageBucket: "bth-top-up-hub.firebasestorage.app",
-  messagingSenderId: "673187356322",
-  appId: "1:673187356322:web:19f99f8c9f23a8879b81fb",
-  measurementId: "G-5Q56DERC4T"
-};
+      apiKey: "AIzaSyDHRIhT5sWlmbnr54NfG-40UPos474YUBQ",
+      authDomain: "bth-top-up-hub.firebaseapp.com",
+      databaseURL: "https://bth-top-up-hub-default-rtdb.firebaseio.com",
+      projectId: "bth-top-up-hub",
+      storageBucket: "bth-top-up-hub.firebasestorage.app",
+      messagingSenderId: "673187356322",
+      appId: "1:673187356322:web:19f99f8c9f23a8879b81fb",
+      measurementId: "G-5Q56DERC4T"
+    };
 
     firebase.initializeApp(firebaseConfig);
     const db = firebase.database();
     const auth = firebase.auth();
-
-    const TELEGRAM_BACKEND_URL = "https://telegram-payment-fld5.onrender.com/api/payment-proof";
 
     let selectedMethod = 'esewa';
     let currentUser = null;
@@ -1591,30 +1589,6 @@
       });
     });
 
-    async function sendProofToTelegram({ transactionId, orderId, uid, amount, method, note }) {
-      const response = await fetch(TELEGRAM_BACKEND_URL, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          orderId: String(orderId),
-          game: "Wallet Deposit",
-          uid,
-          amount: Number(amount),
-          method,
-          transactionId,
-          note: note || ""
-        })
-      });
-
-      const data = await response.json();
-      if (!response.ok || !data.ok) {
-        throw new Error(data.error || "Telegram submission failed");
-      }
-      return data;
-    }
-
     async function handleDepositSubmit(e) {
       e.preventDefault();
       if (!currentUser) return;
@@ -1682,15 +1656,6 @@
         };
 
         await db.ref('deposits').push(depositData);
-
-        await sendProofToTelegram({
-          transactionId,
-          orderId: `DEP-${nextSerial}`,
-          uid: currentUser.uid,
-          amount,
-          method: methodName,
-          note: `${userName} (${currentUser.email})`
-        });
 
         document.getElementById('resSerial').innerText = '#' + nextSerial;
         document.getElementById('resMethod').innerText = methodName;
