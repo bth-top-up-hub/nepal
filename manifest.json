@@ -13,13 +13,13 @@
       "type": "image/x-icon"
     },
     {
-      "src": "https://bth-top-up-hub.github.io/nepal/favicon.ico",
+      "src": "https://bth-top-up-hub.github.io/nepal/image/BTH.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "https://bth-top-up-hub.github.io/nepal/favicon.8co",
+      "src": "https://bth-top-up-hub.github.io/nepal/image/free_fire_tag.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
