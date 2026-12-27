@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="canonical" href="https://bth-top-up-hub.github.io/nepal/account/" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Profile | BTH TOP UP HUB</title>
+    <meta property="og:image" content="https://bth-top-up-hub.github.io/nepal/owner.png">
+    <link rel="icon" href="../owner.png" type="image/png">
+    
+    <!-- FontAwesome CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #2563EB;
+            --primary-dark: #1E40AF;
+            --primary-light: #EFF6FF;
+            --success: #10B981;
+            --danger: #EF4444;
+            --text-main: #0F172A;
+            --text-muted: #64748B;
+            --bg-body: #f0f4f9;
+            --card-bg: #FFFFFF;
+            --border-color: #E2E8F0;
+        }
+
+        body { 
+            font-family: 'Inter', system-ui, -apple-system, sans-serif; 
+            margin: 0; 
+            background-color: var(--bg-body); 
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-size: 24px 24px;
+            color: var(--text-main);
+            padding-bottom: 90px; 
+            box-sizing: border-box; 
+        }
+        
+        /* Modern Glass Header */
+        .header { 
+            display: flex; 
+            align-items: center; 
+            padding: 12px; 
+            background: white; 
+            border-bottom: 2px solid #2563EB; 
+            justify-content: space-between; 
+            gap: 8px; 
+            position: sticky; 
+            top: 0; 
+            z-index: 1000; 
+            box-sizing: border-box;
+            width: 100%;
+        }
+        .header-right { 
+            display: flex; 
+            align-items: center; 
+            gap: 8px; 
+            position: relative; 
+            margin-left: auto; 
+            flex-shrink: 0;
+        }
+        
+        /* Initially Hidden until login */
+        .header-wallet {
+            display: none;
+            align-items: center;
+            gap: 5px;
+            background-color: #eff6ff;
+            border: 1px solid #93c5fd;
+            color: #2563EB;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12.5px;
+            font-weight: bold;
+            text-decoration: none;
+            cursor: pointer;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .header-wallet:hover { background-color: #dbeafe; }
+        .header-wallet svg { width: 16px; height: 16px; fill: #2563EB; flex-shrink: 0; }
+        .header-wallet > span { white-space: nowrap; }
+        
+        /* Store Logo */
+        .store-logo { 
+            height: 44px; 
+            width: auto; 
+            object-fit: contain; 
+            display: block; 
+            background-color: #ffffff; 
+            padding: 2px; 
+            border-radius: 6px; 
+        }
+
+        /* Initially Hidden until login */
+        #header-user-img { 
+            display: none;
+            width: 35px; 
+            height: 35px; 
+            border-radius: 50%; 
+            cursor: pointer; 
+            border: 2px solid var(--primary); 
+            object-fit: cover; 
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1); 
+            flex-shrink: 0;
+        }
+
+        /* Profile Dropdown Menu */
+        #profile-dropdown { 
+            display: none; 
+            position: absolute; 
+            top: 50px; 
+            right: 0; 
+            background: white; 
+            border: 1px solid #ccc; 
+            padding: 15px; 
+            width: 200px; 
+            box-shadow: 0px 4px 10px rgba(0,0,0,0.1); 
+            border-radius: 8px; 
+            text-align: center; 
+            z-index: 2000; 
+        }
+        .user-name { font-weight: bold; font-size: 14px; margin-bottom: 5px; color: var(--text-main); }
+        .user-email { font-size: 12px; color: var(--text-muted); margin-bottom: 10px; }
+        .change-name { font-size: 11px; color: var(--danger); text-decoration: none; display: block; margin-bottom: 15px; }
+        .logout-btn { background: var(--danger); color: white; border: none; padding: 8px 20px; cursor: pointer; border-radius: 4px; width: 100%; font-weight: bold; font-size: 13px; }
+
+        /* Profile Main Wrapper */
+        .profile-container {
+            width: 92%;
+            max-width: 480px;
+            margin: 24px auto 16px auto;
+        }
+
+        /* Profile Top Banner & Avatar */
+        .profile-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 28px;
+            text-align: center;
+            box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
+            border: 1px solid var(--border-color);
+            position: relative;
+        }
+
+        .profile-avatar-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 14px;
+        }
+        .profile-avatar {
+            width: 96px;
+            height: 96px;
+            border-radius: 50%;
+            border: 4px solid #ffffff;
+            object-fit: cover;
+            background: #ffffff;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .user-greeting {
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 6px;
+        }
+        .user-email-text {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+        }
+        .available-balance-text {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-muted);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .available-balance-text i {
+            cursor: pointer;
+            color: var(--primary);
+            transition: transform 0.3s;
+        }
+        .available-balance-text i:hover {
+            transform: rotate(180deg);
+        }
+
+        /* 4 Stats Grid Box */
+        .stats-grid-4 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            width: 92%;
+            max-width: 480px;
+            margin: 20px auto;
+        }
+        .stat-box-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 22px 16px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(15, 23, 42, 0.03);
+            border: 1px solid var(--border-color);
+        }
+        .stat-box-value {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 6px;
+        }
+        .stat-box-label {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-muted);
+            letter-spacing: 0.5px;
+        }
+
+        /* Section Cards */
+        .section-box {
+            width: 92%;
+            max-width: 480px;
+            margin: 20px auto;
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 28px;
+            box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
+            border: 1px solid var(--border-color);
+            box-sizing: border-box;
+        }
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+        .section-header i { 
+            color: var(--primary); 
+            background: var(--primary-light);
+            padding: 10px;
+            border-radius: 12px;
+            font-size: 16px;
+        }
+
+        /* Balance Inner Card */
+        .balance-inner-card {
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+        }
+        .balance-inner-amount {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-top: 6px;
+        }
+
+        /* Account Status Card */
+        .verified-card {
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 18px;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+        }
+        .verified-icon-badge {
+            width: 40px;
+            height: 40px;
+            background: #eff6ff;
+            color: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+        .verified-title {
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        /* Social Icons Styles */
+        .social-container-box {
+            width: 92%;
+            max-width: 480px;
+            margin: 24px auto;
+            text-align: center;
+        }
+        .social-title {
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .social-icons-container { 
+            display: flex; 
+            justify-content: center; 
+            gap: 16px; 
+            align-items: center; 
+            padding: 10px; 
+        }
+        .social-icon-btn {
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            width: 52px;
+            height: 52px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+            transition: all 0.2s ease-in-out;
+            text-decoration: none;
+        }
+        .social-icon-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+            border-color: #cbd5e1;
+            background: #f8fafc;
+        }
+
+        /* Bottom Nav Bar */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: #ffffff;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            height: 62px;
+            border-top: 1px solid #eaeaea;
+            padding: 0 5px;
+            z-index: 1000;
+            box-sizing: border-box;
+        }
+        .bottom-nav .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            color: #888;
+            font-size: 11px;
+            font-weight: 500;
+            flex: 1;
+            height: 100%;
+            transition: all 0.2s ease-in-out;
+            background: transparent;
+            border: none;
+        }
+        .bottom-nav .nav-item svg { width: 18px; height: 18px; margin-bottom: 3px; stroke: currentColor; fill: none; }
+        .bottom-nav .nav-item.active { color: #333333; }
+
+        /* DESKTOP RESPONSIVE STYLES (Expanded Full Size Layout) */
+        @media (min-width: 768px) {
+            .profile-container,
+            .stats-grid-4,
+            .section-box,
+            .social-container-box {
+                max-width: 960px !important;
+            }
+            .stats-grid-4 {
+                grid-template-columns: repeat(4, 1fr) !important;
+            }
+            body {
+                padding-bottom: 80px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Header Section -->
+<div class="header">
+    <a href="https://bth-top-up-hub.github.io/nepal" style="display: flex; align-items: center; flex-shrink: 0;">
+        <img src="https://bth-top-up-hub.github.io/nepal//image/BTH.png" alt="BTH LOGO" class="store-logo">
+    </a>
+
+    <div class="header-right">
+        <!-- Initially Hidden Wallet Button -->
+        <a href="../my-wallet/" class="header-wallet" id="header-wallet-btn">
+            <svg viewBox="0 0 24 24"><path d="M21 18v1c0 1.1-.9 2-2 2H5c-1.11 0-2-.9-2-2V5c0-1.1.89-2 2-2h14c1.1 0 2 .9 2 2v1h-9c-1.11 0-2 .9-2 2v8c0 1.1.89 2 2 2h9zm-9-2h10V8H12v8zm4-2.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>
+            <span>Rs. <span id="header-balance">0</span></span>
+        </a>
+        <!-- Initially Hidden User Image -->
+        <img id="header-user-img" src="" alt="Profile" onclick="toggleProfile()">
+        
+        <!-- Profile Dropdown Menu -->
+        <div id="profile-dropdown">
+            <div id="dropdown-name" class="user-name">User</div>
+            <div id="dropdown-email" class="user-email">email@example.com</div>
+            <a href="https://myaccount.google.com/personal-info" target="_blank" class="change-name">Change Name</a>
+            <button class="logout-btn" onclick="logoutUser()">Logout</button>
+        </div>
+    </div>
+</div>
+
+<!-- Profile Top Greeting Card -->
+<div class="profile-container">
+    <div class="profile-card">
+        <div class="profile-avatar-container">
+            <img id="profile-avatar" src="" class="profile-avatar" alt="Avatar">
+        </div>
+        <div class="user-greeting">Hi, <span id="profile-name">User</span></div>
+        <div class="user-email-text" id="profile-email">Account Details</div>
+        <div class="available-balance-text">
+            Available Balance : <span id="sub-balance">0</span> Rs <i class="fa-solid fa-rotate-right" onclick="location.reload()"></i>
+        </div>
+    </div>
+</div>
+
+<!-- 4 Stats Grid Box -->
+<div class="stats-grid-4">
+    <div class="stat-box-card">
+        <div class="stat-box-value" id="stat-pin">-----</div>
+        <div class="stat-box-label">Support Pin</div>
+    </div>
+    <div class="stat-box-card">
+        <div class="stat-box-value" id="stat-weekly">0 RS</div>
+        <div class="stat-box-label">Weekly Spent</div>
+    </div>
+    <div class="stat-box-card">
+        <div class="stat-box-value" id="stat-spent">0 RS</div>
+        <div class="stat-box-label">Total Spent</div>
+    </div>
+    <div class="stat-box-card">
+        <div class="stat-box-value" id="stat-orders">0</div>
+        <div class="stat-box-label">Total Order</div>
+    </div>
+</div>
+
+<!-- Account Information Section -->
+<div class="section-box">
+    <div class="section-header">
+        <i class="fa-solid fa-folder-open"></i> Account Information
+    </div>
+    
+    <div class="balance-inner-card">
+        <div class="available-balance-text"><i class="fa-solid fa-wallet"></i> Available Balance</div>
+        <div class="balance-inner-amount">Rs. <span id="account-balance">0.00</span></div>
+    </div>
+
+    <div class="verified-card">
+        <div class="verified-icon-badge">
+            <i class="fa-solid fa-circle-check"></i>
+        </div>
+        <div class="verified-title" id="auth-status-text">Account Verified</div>
+    </div>
+</div>
+
+<!-- Stay Connected Section -->
+<div class="social-container-box">
+    <div class="social-title">Contact Us & Stay Connected</div>
+    <div class="social-icons-container">
+        <!-- Facebook -->
+        <a href="https://www.facebook.com" target="_blank" class="social-icon-btn" style="color: #1877F2;">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55 0-1 .45-1 1v2h3v3h-3v6.95c5.05-.5 9-4.76 9-9.95z"/></svg>
+        </a>
+        <!-- YouTube -->
+        <a href="https://www.youtube.com/@GAULE_STORE" target="_blank" class="social-icon-btn" style="color: #FF0000;">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+        </a>
+        <!-- TikTok -->
+        <a href="https://www.tiktok.com" target="_blank" class="social-icon-btn" style="color: #000000;">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.68h-3.13v12.4a2.67 2.67 0 1 1-2.67-2.67c.21 0 .41.02.61.07V8.64a5.8 5.8 0 0 0-.61-.03A5.8 5.8 0 1 0 15.82 14V8.72a7.93 7.93 0 0 0 4.64 1.48V6.69h-.87z"/></svg>
+        </a>
+        <!-- WhatsApp Group / Channel -->
+        <a href="https://wa.me/9768354132" target="_blank" class="social-icon-btn" style="color: #25D366;">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        </a>
+        <!-- Email -->
+        <a href="mailto:bthtopuphub@gmail.com" target="_blank" class="social-icon-btn" style="color: #D44638;">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+        </a>
+    </div>
+</div>
+
+<!-- Bottom Navigation Bar -->
+<div class="bottom-nav">
+    <a href="https://bth-top-up-hub.github.io/nepal" class="nav-item">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+        <span>Home</span>
+    </a>
+    <a href="https://bth-top-up-hub.github.io/nepal/deposit-history" class="nav-item">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1-2-1Z"></path><path d="M8 7h8"></path><path d="M8 11h8"></path><path d="M8 15h5"></path></svg>
+        <span>Deposit History</span>
+    </a>
+    <a href="https://bth-top-up-hub.github.io/nepal/load-wallet" class="nav-item">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4"></path>
+            <path d="M4 6v12a2 2 0 0 0 2 2h14v-4"></path>
+            <path d="M18 12a2 2 0 0 0-2 2c0 1.1.9 2 2 2h4v-4h-4z"></path>
+        </svg>
+        <span>Wallet</span>
+    </a>
+    <a href="https://bth-top-up-hub.github.io/nepal/order" class="nav-item">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+        <span>Order</span>
+    </a>
+    <a href="https://bth-top-up-hub.github.io/nepal/account" class="nav-item active">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+        <span>Account</span>
+    </a>
+</div>
+
+<!-- Instant LocalStorage Hydration (Prevents "User" / "0" flash on refresh) -->
+<script>
+    const PROFILE_CACHE_KEY = 'rg_cached_profile_v1';
+    const STATS_CACHE_KEY = 'rg_cached_stats_v1';
+    const LOGGED_OUT_KEY = 'rg_logged_out';
+
+    function applyBalanceToUI(rawBal) {
+        const balNum = Number(rawBal || 0);
+        document.getElementById("header-balance").innerText = balNum.toLocaleString();
+        document.getElementById("sub-balance").innerText = balNum.toLocaleString();
+        document.getElementById("account-balance").innerText = balNum.toFixed(2);
+    }
+
+    function applyStatsToUI(stats) {
+        if (!stats) return;
+        if (typeof stats.orders === 'number') {
+            document.getElementById("stat-orders").innerText = stats.orders.toLocaleString();
+        }
+        if (typeof stats.spent === 'number') {
+            document.getElementById("stat-spent").innerText = stats.spent.toLocaleString() + " RS";
+        }
+        if (typeof stats.weekly === 'number') {
+            document.getElementById("stat-weekly").innerText = stats.weekly.toLocaleString() + " RS";
+        }
+    }
+
+    (function hydrateFromLocalStorage() {
+        if (localStorage.getItem(LOGGED_OUT_KEY) === '1') return;
+        try {
+            const cachedProfile = JSON.parse(localStorage.getItem(PROFILE_CACHE_KEY) || 'null');
+            if (cachedProfile && cachedProfile.uid) {
+                const name = cachedProfile.name || "User";
+                const email = cachedProfile.email || "No email linked";
+                const photo = cachedProfile.photo || `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=2563EB&color=fff`;
+
+                document.getElementById("header-wallet-btn").style.display = "flex";
+                document.getElementById("header-user-img").style.display = "block";
+                document.getElementById("header-user-img").src = photo;
+                document.getElementById("profile-avatar").src = photo;
+                document.getElementById("profile-name").innerText = name;
+                document.getElementById("profile-email").innerText = email;
+                document.getElementById("dropdown-name").innerText = name;
+                document.getElementById("dropdown-email").innerText = email;
+                document.getElementById("stat-pin").innerText = cachedProfile.uid.substring(0, 5).toUpperCase();
+                document.getElementById("auth-status-text").innerText = "Account Verified";
+
+                if (cachedProfile.balance !== undefined) {
+                    applyBalanceToUI(cachedProfile.balance);
+                }
+
+                const cachedStats = JSON.parse(localStorage.getItem(STATS_CACHE_KEY) || 'null');
+                if (cachedStats && cachedStats.uid === cachedProfile.uid) {
+                    applyStatsToUI(cachedStats);
+                }
+            }
+        } catch (e) {
+            // Ignore malformed localStorage entries
+        }
+    })();
+</script>
+
+<!-- Firebase & Script Integration -->
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const firebaseConfig = {
+  apiKey: "AIzaSyDHRIhT5sWlmbnr54NfG-40UPos474YUBQ",
+  authDomain: "bth-top-up-hub.firebaseapp.com",
+  databaseURL: "https://bth-top-up-hub-default-rtdb.firebaseio.com",
+  projectId: "bth-top-up-hub",
+  storageBucket: "bth-top-up-hub.firebasestorage.app",
+  messagingSenderId: "673187356322",
+  appId: "1:673187356322:web:19f99f8c9f23a8879b81fb",
+  measurementId: "G-5Q56DERC4T"
+};
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    // Profile Dropdown Toggle Logic
+    window.toggleProfile = () => { 
+        const d = document.getElementById("profile-dropdown"); 
+        d.style.display = (d.style.display === "block") ? "none" : "block"; 
+    };
+
+    // Close dropdown when clicking outside
+    window.addEventListener('click', (e) => {
+        const dropdown = document.getElementById("profile-dropdown");
+        const profileImg = document.getElementById("header-user-img");
+        if (dropdown && profileImg && !dropdown.contains(e.target) && e.target !== profileImg) {
+            dropdown.style.display = "none";
+        }
+    });
+
+    // Handle Logout functionality
+    window.logoutUser = () => {
+        if (confirm("Are you sure you want to log out?")) {
+            localStorage.removeItem(PROFILE_CACHE_KEY);
+            localStorage.removeItem(STATS_CACHE_KEY);
+            localStorage.setItem(LOGGED_OUT_KEY, '1');
+            signOut(auth).then(() => {
+                window.location.href = "https://bth-top-up-hub.github.io/nepal/login/";
+            }).catch((error) => {
+                alert("Error signing out: " + error.message);
+            });
+        }
+    };
+
+    // Authentication State Listener
+    onAuthStateChanged(auth, (user) => {
+        if (user) {
+            localStorage.removeItem(LOGGED_OUT_KEY);
+
+            // Show Wallet & Profile image on login
+            document.getElementById("header-wallet-btn").style.display = "flex";
+            document.getElementById("header-user-img").style.display = "block";
+
+            const name = user.displayName || "User";
+            const email = user.email || "No email linked";
+            const photoUrl = user.photoURL || `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=2563EB&color=fff`;
+
+            document.getElementById("profile-avatar").src = photoUrl;
+            document.getElementById("header-user-img").src = photoUrl;
+            document.getElementById("profile-name").innerText = name;
+            document.getElementById("profile-email").innerText = email;
+            document.getElementById("dropdown-name").innerText = name;
+            document.getElementById("dropdown-email").innerText = email;
+            
+            const shortPin = user.uid.substring(0, 5).toUpperCase();
+            document.getElementById("stat-pin").innerText = shortPin;
+            document.getElementById("auth-status-text").innerText = "Account Verified";
+
+            let existingCache = {};
+            try {
+                existingCache = JSON.parse(localStorage.getItem(PROFILE_CACHE_KEY) || '{}');
+            } catch (e) {}
+
+            localStorage.setItem(PROFILE_CACHE_KEY, JSON.stringify({
+                uid: user.uid,
+                name: name,
+                email: email,
+                photo: photoUrl,
+                balance: existingCache.uid === user.uid ? (existingCache.balance || 0) : 0
+            }));
+
+            // Fetch user wallet balance from database
+            const userRef = ref(db, 'users/' + user.uid);
+            onValue(userRef, (snapshot) => {
+                if (snapshot.exists()) {
+                    const data = snapshot.val();
+                    const bal = Number(data.balance || 0);
+                    applyBalanceToUI(bal);
+
+                    try {
+                        const latestCache = JSON.parse(localStorage.getItem(PROFILE_CACHE_KEY) || '{}');
+                        localStorage.setItem(PROFILE_CACHE_KEY, JSON.stringify({
+                            ...latestCache,
+                            uid: user.uid,
+                            name: name,
+                            email: email,
+                            photo: photoUrl,
+                            balance: bal
+                        }));
+                    } catch (e) {}
+                }
+            });
+
+            // Fetch orders and calculate Total Spent & Weekly Spent
+            const ordersRef = ref(db, 'orders');
+            onValue(ordersRef, (snapshot) => {
+                if (snapshot.exists()) {
+                    let orderCount = 0;
+                    let totalSpent = 0;
+                    let weeklySpent = 0;
+
+                    const oneWeekAgo = Date.now() - (7 * 24 * 60 * 60 * 1000);
+
+                    snapshot.forEach((childSnap) => {
+                        const order = childSnap.val();
+                        if (order.userId === user.uid || order.email === user.email) {
+                            orderCount++;
+                            if ((order.status || "").toLowerCase() === "complete") {
+                                const amount = parseFloat(order.amountDue) || 0;
+                                totalSpent += amount;
+
+                                const orderTime = order.createdAt || order.timestamp || 0;
+                                if (orderTime >= oneWeekAgo) {
+                                    weeklySpent += amount;
+                                }
+                            }
+                        }
+                    });
+
+                    applyStatsToUI({
+                        orders: orderCount,
+                        spent: totalSpent,
+                        weekly: weeklySpent
+                    });
+
+                    localStorage.setItem(STATS_CACHE_KEY, JSON.stringify({
+                        uid: user.uid,
+                        orders: orderCount,
+                        spent: totalSpent,
+                        weekly: weeklySpent
+                    }));
+                }
+            });
+        } else {
+            // Avoid redirect loop when cache exists and Firebase is still restoring session
+            const hasCachedSession = Boolean(localStorage.getItem(PROFILE_CACHE_KEY)) && localStorage.getItem(LOGGED_OUT_KEY) !== '1';
+            if (!hasCachedSession) {
+                document.getElementById("header-wallet-btn").style.display = "none";
+                document.getElementById("header-user-img").style.display = "none";
+                window.location.href = "https://bth-top-up-hub.github.io/nepal/login/";
+            }
+        }
+    });
+</script>
+
+</body>
+</html>
